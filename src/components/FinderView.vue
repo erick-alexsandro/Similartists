@@ -86,6 +86,43 @@ const getArtistImage = async (artistName) => {
   return bestMatch?.images[0]?.url;
 };
 
+const capitalizeArtist = (str) =>
+  str
+    .split(" ")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(" ");
+
+const getArtistDescription = async (artistName) => {
+  // Try "(band)" suffix first to disambiguate from non-artist entities
+  // (e.g. "Tool" the band vs "Tool" the object), then fall back to plain name
+  const candidates = [`${artistName} (band)`, artistName];
+
+  for (const title of candidates) {
+    const url = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&format=json&origin=*&titles=${encodeURIComponent(
+      title
+    )}`;
+
+    try {
+      const response = await fetch(url, {
+        headers: { "User-Agent": "Similartists/1.0" },
+      });
+      if (!response.ok) continue;
+      const data = await response.json();
+      const pages = data.query?.pages;
+      if (!pages) continue;
+      const pageId = Object.keys(pages)[0];
+      if (pageId === "-1" || !pages[pageId]?.extract) continue;
+
+      const extract = pages[pageId].extract;
+      return extract.length > 200 ? extract.slice(0, 200).trim() + "…" : extract;
+    } catch {
+      continue;
+    }
+  }
+
+  return "";
+};
+
 const isSearching = ref(false);
 const isInputHiding = ref(false);
 
@@ -96,19 +133,14 @@ const search = async () => {
   isSearching.value = true;
   isInputHiding.value = true;
 
-  const apiUrl = `https://ws.audioscrobbler.com/2.0/?method=artist.getinfo&artist=${artistName.value}&api_key=${apiKey}&format=json`;
+  artists.value = [];
+  artistTitle.value = capitalizeArtist(artistName.value);
+  artistImage.value = await getArtistImage(artistName.value);
+  artistDescription.value = await getArtistDescription(
+    capitalizeArtist(artistName.value)
+  );
 
   try {
-    const response = await fetch(apiUrl);
-    if (!response.ok) {
-      throw new Error("Network response was not ok");
-    }
-    const data = await response.json();
-    artists.value = [];
-    artistTitle.value = data.artist.name;
-    artistImage.value = await getArtistImage(artistName.value);
-    artistDescription.value = data.artist.bio.summary.split('<a href="')[0];
-
     await searchSimilars();
   } catch (error) {
     console.error("Error:", error);
@@ -119,44 +151,66 @@ const search = async () => {
   }
 };
 
-const getArtistDescription = async (artistName) => {
-  const apiUrl = `https://ws.audioscrobbler.com/2.0/?method=artist.getinfo&artist=${artistName}&api_key=${apiKey}&format=json`;
-
-  try {
-    const response = await fetch(apiUrl);
-    if (!response.ok) {
-      throw new Error("Network response was not ok");
-    }
-    const data = await response.json();
-    const cleanDescription = data.artist.bio.summary.split('<a href="')[0];
-    return cleanDescription;
-  } catch (error) {
-    console.error("Error:", error);
-  }
-};
-
 const searchSimilars = async () => {
-  const apiUrl = `https://ws.audioscrobbler.com/2.0/?method=artist.getsimilar&artist=${artistName.value}&api_key=${apiKey}&format=json`;
+  // Step 1: Resolve the artist name to a MusicBrainz MBID
+  const mbidLookupUrl = `/api/musicbrainz?query=${encodeURIComponent(
+    artistName.value
+  )}&fmt=json`;
+
+  let artistMbid;
+  try {
+    const mbidResponse = await fetch(mbidLookupUrl, {
+      headers: { "User-Agent": "Similartists/1.0" },
+    });
+    if (!mbidResponse.ok) {
+      throw new Error(`HTTP error! status: ${mbidResponse.status}`);
+    }
+    const mbidData = await mbidResponse.json();
+    if (!mbidData.artists || mbidData.artists.length === 0) {
+      const message = `No similar artists found for ${artistName.value}`;
+      alert(message);
+      return;
+    }
+    artistMbid = mbidData.artists[0].id;
+  } catch (error) {
+    console.error("Error looking up artist MBID:", error);
+    const message = `No similar artists found for ${artistName.value}`;
+    alert(message);
+    return;
+  }
+
+  // Step 2: Fetch similar artists from ListenBrainz (MusicBrainz datahost)
+  const algorithm =
+    "session_based_days_1800_session_300_contribution_3_threshold_10_limit_100_filter_True_skip_30";
+  const similarUrl = `/api/listenbrainz?artist_mbids=${encodeURIComponent(
+    artistMbid
+  )}&algorithm=${encodeURIComponent(algorithm)}`;
 
   try {
-    const response = await fetch(apiUrl);
+    const response = await fetch(similarUrl);
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     const data = await response.json();
     artists.value = [];
 
+    if (!data || data.length === 0) {
+      const message = `No similar artists found for ${artistName.value}`;
+      alert(message);
+      return;
+    }
+
     const processArtists = async (artistList, limit = 10) => {
       const processedArtists = await Promise.all(
         artistList.slice(0, limit).map(async (artist) => {
-          const [imageUrl, artistDescription, artistUrl] = await Promise.all([
+          const [imageUrl, artistUrl, artistDescription] = await Promise.all([
             getArtistImage(artist.name),
-            getArtistDescription(artist.name),
             getArtistUrl(artist.name),
+            getArtistDescription(artist.name),
           ]);
 
           return {
-            name: artist.name,
+            name: capitalizeArtist(artist.name),
             image: imageUrl,
             description: artistDescription,
             link: artistUrl,
@@ -166,20 +220,7 @@ const searchSimilars = async () => {
       artists.value = processedArtists;
     };
 
-    if (data.similarartists.artist.length === 0) {
-      // const artistIdUrl = `https://api.deezer.com/search/artist?q=${artistName.value}`;
-      // const artistResponse = await fetch(artistIdUrl);
-      // const artistData = await artistResponse.json();
-      // const artistId = artistData.data[0].id;
-      // const similarUrl = `https://api.deezer.com/artist/${artistId}/related`;
-      // const similarResponse = await fetch(similarUrl);
-      // const similarData = await similarResponse.json();
-      // await processArtists(similarData.data);
-      const message = `No similar artists found for ${artistName.value}`;
-      alert(message);
-    } else {
-      await processArtists(data.similarartists.artist);
-    }
+    await processArtists(data);
   } catch (error) {
     console.error("Error fetching similar artists:", error);
     artists.value = []; // Reset on error
@@ -410,23 +451,7 @@ onMounted(async () => {
 .artist-info h3 {
   font-family: ArgentumSans-Bold, sans-serif;
   font-size: 1rem;
-  position: relative;
-  display: inline-block;
-}
-
-.artist-info h3::after {
-  content: "";
-  position: absolute;
-  width: 0;
-  height: 2px;
-  bottom: -2px;
-  left: 0;
-  background-color: #000;
-  transition: width 0.3s ease;
-}
-
-.artist-single-card:hover .artist-info h3::after {
-  width: 100%;
+  margin: 0 0 4px 0;
 }
 
 .artist-info p {
