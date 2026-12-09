@@ -50,11 +50,10 @@ const updateDescriptionPosition = (event) => {
           <h1>About</h1>
           <div class="about-img-paragraph">
             <p>
-              This project was made by Eric Alex with the purpose of learning
-              more about and how to use the Last.fm API and Spotify API. It was
-              made using Vue 3, Vue Router and Vite.
+              This project was made by Erick Alexsandro with the purpose of learning
+              more about and how to use the MusicBrainz, ListenBrainz, Spotify
+              and Wikipedia APIs. It was made using Vue 3, Vue Router and Vite.
             </p>
-            <br /><br />
             <p>
               It basically uses these APIs to get artists that are
               similar to the ones you search for. This way you can find new
@@ -125,7 +124,8 @@ const updateDescriptionPosition = (event) => {
 
 .video-container {
   position: relative;
-  width: 1000px;
+  max-width: 1000px;
+  width: 100%;
   aspect-ratio: 16/9;
   overflow: hidden;
 }
@@ -143,7 +143,8 @@ const updateDescriptionPosition = (event) => {
 
 .video-section {
   border: 3px solid var(--main-text);
-  width: 1000px;
+  max-width: 1000px;
+  width: 100%;
   aspect-ratio: 16/9;
 }
 
@@ -193,8 +194,8 @@ const updateDescriptionPosition = (event) => {
   font-size: 1.7rem;
 }
 
-.about-img-text p {
-  margin-top: -30px;
+.about-img-paragraph p:not(:last-child) {
+  margin-bottom: 1.5rem;
 }
 
 .video-description {
