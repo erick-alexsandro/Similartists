@@ -8,8 +8,8 @@ const artistDescription = ref("");
 const artists = ref([]);
 const isLoading = ref(false);
 
-const spotifyClientId = import.meta.env.VITE_SPOTIFY_CLIENT_ID;
-const spotifyClientSecret = import.meta.env.VITE_SPOTIFY_CLIENT_SECRET;
+const spotifyClientId = import.meta.env.SPOTIFY_CLIENT_ID;
+const spotifyClientSecret = import.meta.env.SPOTIFY_CLIENT_SECRET;
 const spotifyToken = ref("");
 
 const getSpotifyToken = async () => {

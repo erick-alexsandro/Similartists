@@ -38,8 +38,8 @@ A web application that helps you discover new artists similar to your favorites 
 
 2. **Create a `.env` file** in the project root:
    ```env
-   VITE_SPOTIFY_CLIENT_ID=your_spotify_client_id
-   VITE_SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
+   SPOTIFY_CLIENT_ID=your_spotify_client_id
+   SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
    ```
 
 3. **Start the dev server:**
