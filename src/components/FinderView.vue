@@ -8,22 +8,10 @@ const artistDescription = ref("");
 const artists = ref([]);
 const isLoading = ref(false);
 
-const spotifyClientId = import.meta.env.SPOTIFY_CLIENT_ID;
-const spotifyClientSecret = import.meta.env.SPOTIFY_CLIENT_SECRET;
 const spotifyToken = ref("");
 
 const getSpotifyToken = async () => {
-  const response = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({
-      grant_type: "client_credentials",
-      client_id: spotifyClientId,
-      client_secret: spotifyClientSecret,
-    }),
-  });
+  const response = await fetch("/api/spotify-token");
   const data = await response.json();
   spotifyToken.value = data.access_token;
 };
@@ -152,58 +140,74 @@ const search = async () => {
 };
 
 const searchSimilars = async () => {
-  // Step 1: Resolve the artist name to a MusicBrainz MBID
-  const mbidLookupUrl = `/api/musicbrainz?query=${encodeURIComponent(
-    artistName.value
-  )}&fmt=json`;
+  const notFound = () => {
+    alert(`No similar artists found for ${artistName.value}`);
+  };
 
-  let artistMbid;
+  const algorithm =
+    "session_based_days_7500_session_300_contribution_5_threshold_10_limit_100_filter_True_skip_30";
+
+  // Step 1: Find candidate MusicBrainz artists for the typed name
+  let candidates = [];
   try {
-    const mbidResponse = await fetch(mbidLookupUrl, {
-      headers: { "User-Agent": "Similartists/1.0" },
-    });
+    const mbidResponse = await fetch(
+      `/api/musicbrainz?query=${encodeURIComponent(artistName.value)}&fmt=json`
+    );
     if (!mbidResponse.ok) {
       throw new Error(`HTTP error! status: ${mbidResponse.status}`);
     }
     const mbidData = await mbidResponse.json();
-    if (!mbidData.artists || mbidData.artists.length === 0) {
-      const message = `No similar artists found for ${artistName.value}`;
-      alert(message);
-      return;
-    }
-    artistMbid = mbidData.artists[0].id;
+    candidates = (mbidData.artists || []).slice(0, 5);
   } catch (error) {
     console.error("Error looking up artist MBID:", error);
-    const message = `No similar artists found for ${artistName.value}`;
-    alert(message);
+    notFound();
     return;
   }
 
-  // Step 2: Fetch similar artists from ListenBrainz (MusicBrainz datahost)
-  const algorithm =
-    "session_based_days_1800_session_300_contribution_3_threshold_10_limit_100_filter_True_skip_30";
-  const similarUrl = `/api/listenbrainz?artist_mbids=${encodeURIComponent(
-    artistMbid
-  )}&algorithm=${encodeURIComponent(algorithm)}`;
+  if (candidates.length === 0) {
+    notFound();
+    return;
+  }
 
-  try {
-    const response = await fetch(similarUrl);
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+  // Step 2: Try each candidate until one has similar-artist data
+  let data = [];
+  for (const candidate of candidates) {
+    try {
+      const response = await fetch(
+        `/api/listenbrainz?artist_mbids=${encodeURIComponent(
+          candidate.id
+        )}&algorithm=${encodeURIComponent(algorithm)}`
+      );
+      if (!response.ok) {
+        console.warn(
+          `ListenBrainz returned ${response.status} for ${candidate.name} (${candidate.id})`
+        );
+        continue;
+      }
+      const result = await response.json();
+      if (Array.isArray(result) && result.length > 0) {
+        console.log(`Using ${candidate.name} (${candidate.id})`);
+        data = result;
+        break;
+      }
+      console.warn(`No similar data for ${candidate.name} (${candidate.id})`);
+    } catch (error) {
+      console.error(`Error fetching similars for ${candidate.id}:`, error);
     }
-    const data = await response.json();
+  }
+
+  if (data.length === 0) {
     artists.value = [];
+    notFound();
+    return;
+  }
 
-    if (!data || data.length === 0) {
-      const message = `No similar artists found for ${artistName.value}`;
-      alert(message);
-      return;
-    }
-
+  // Step 3: Enrich the first 10 results with Spotify image/link + Wikipedia text
+  try {
     const processArtists = async (artistList, limit = 10) => {
       const processedArtists = await Promise.all(
         artistList.slice(0, limit).map(async (artist) => {
-          const [imageUrl, artistUrl, artistDescription] = await Promise.all([
+          const [imageUrl, artistUrl, description] = await Promise.all([
             getArtistImage(artist.name),
             getArtistUrl(artist.name),
             getArtistDescription(artist.name),
@@ -212,7 +216,7 @@ const searchSimilars = async () => {
           return {
             name: capitalizeArtist(artist.name),
             image: imageUrl,
-            description: artistDescription,
+            description,
             link: artistUrl,
           };
         })
@@ -222,8 +226,8 @@ const searchSimilars = async () => {
 
     await processArtists(data);
   } catch (error) {
-    console.error("Error fetching similar artists:", error);
-    artists.value = []; // Reset on error
+    console.error("Error processing similar artists:", error);
+    artists.value = [];
   }
 };
 
@@ -246,7 +250,7 @@ onMounted(async () => {
       </div>
     </div>
     <div class="finder-page">
-      <div v-if="artists.length > 5" class="finder-result">
+      <div v-if="artists.length > 0" class="finder-result">
         <div class="searched-artist">
           <div class="finder-searched-container">
             <img
@@ -448,10 +452,29 @@ onMounted(async () => {
   cursor: pointer;
 }
 
+/* Artist name with footer-style underline on hover */
 .artist-info h3 {
   font-family: ArgentumSans-Bold, sans-serif;
   font-size: 1rem;
   margin: 0 0 4px 0;
+  position: relative;
+  width: fit-content;
+  display: inline-block;
+}
+
+.artist-info h3::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 1px;
+  bottom: -2px;
+  left: 0;
+  background-color: var(--main-text);
+  transition: width 0.3s ease-in-out;
+}
+
+.artist-single-card:hover .artist-info h3::after {
+  width: 100%;
 }
 
 .artist-info p {
