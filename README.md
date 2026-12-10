@@ -13,21 +13,16 @@ A web application that helps you discover new artists similar to your favorites 
 - View artist details (short Wikipedia description)
 - Open the artist on Spotify
 - Clean and intuitive user interface
-
+  
 ## Technologies
 
 - Vue.js
-- Vuex
 - Vue Router
+- Vite
+- Vercel Serverless Functions (Spotify auth + API proxies)
 - MusicBrainz + ListenBrainz Labs (similar artists)
 - Spotify API (artist images + links)
 - Wikipedia API (artist descriptions)
-
-## Usage
-
-1. Click on the "Find" button
-2. Enter an artist name
-3. Check the results
 
 ## How to initialize
 
@@ -41,28 +36,55 @@ A web application that helps you discover new artists similar to your favorites 
    SPOTIFY_CLIENT_ID=your_spotify_client_id
    SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
    ```
+   Do **not** prefix these with `VITE_`. They are only read by the serverless functions in `api/`, so the secret never reaches the browser.
 
-3. **Start the dev server:**
+3. **Install the Vercel CLI and link the project** (once):
    ```bash
-   npm run dev
+   npm i -g vercel
+   vercel login
+   vercel link
    ```
 
-4. Open the URL Vite prints (usually `http://localhost:5173`), click "Find", and enter an artist name.
+4. **Start the app with the API functions:**
+   ```bash
+   vercel dev
+   ```
+
+5. Open http://localhost:3000, click "Find", and enter an artist name.
+
+> `npm run dev` alone only starts Vite. The MusicBrainz/ListenBrainz proxies work, but `/api/spotify-token` does not, so images and Spotify links will fail.
 
 ### Available scripts
 
 | Script | Purpose |
 |---|---|
-| `npm run dev` | Start Vite dev server (with local API proxies) |
+| `vercel dev` | Run Vite and the `api/` functions locally |
+| `npm run dev` | Start only the Vite dev server (no Spotify token endpoint) |
 | `npm run build` | Build for production |
 | `npm run preview` | Preview the production build locally |
+
+## Deploying to Vercel
+
+1. Push the repository to GitHub and import it in Vercel (framework preset: **Vite**).
+2. In **Settings → Environment Variables**, add `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` for Production (and Preview if needed).
+3. Deploy. If you change an env var later, **redeploy**, because changes only apply to new deployments.
+
+The `api/` folder contains the serverless functions:
+
+| Route | Purpose |
+|---|---|
+| `/api/spotify-token` | Gets a Spotify client-credentials token using the server-side env vars |
+| `/api/musicbrainz` | Proxies MusicBrainz artist search (name → MBID) |
+| `/api/listenbrainz` | Proxies ListenBrainz Labs similar-artists lookup |
+
+`vercel.json` rewrites `/search` to `index.html` so refreshing that page works.
 
 ## API keys you need
 
 | Service | Key needed? | Where to get it | Notes |
 |---|---|---|---|
-| Spotify | Client ID + Client Secret | https://developer.spotify.com/dashboard | Used for artist images and Spotify links. |
-| MusicBrainz | None | — | Used to resolve artist name → MBID. Sends a `User-Agent` header. |
+| Spotify | Client ID + Client Secret | https://developer.spotify.com/dashboard | Used for artist images and Spotify links. Stored as server-side env vars only. |
+| MusicBrainz | None | — | Resolves artist name → MBID. The proxy sends a `User-Agent` header. |
 | ListenBrainz Labs | None | https://labs.api.listenbrainz.org | Used for similar-artist recommendations. No key required. |
 | Wikipedia | None | https://en.wikipedia.org/w/api.php | Used for short artist descriptions. No key required. |
 
