@@ -17,7 +17,6 @@
 body {
   margin: 0;
   overflow-x: hidden;
-  font-family: var(--font-argentum-sans-regular), sans-serif;
 }
 
 @font-face {
