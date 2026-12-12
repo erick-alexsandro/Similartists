@@ -1,0 +1,210 @@
+.pageWholeAbout {
+  padding: 1rem;
+}
+
+.noiseOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url("/noise.png") repeat;
+  opacity: 0.8;
+  animation: noise 0.2s steps(8) infinite;
+  pointer-events: none;
+}
+
+@keyframes noise {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  10% {
+    transform: translate(-1%, -1%);
+  }
+  20% {
+    transform: translate(1%, 1%);
+  }
+  30% {
+    transform: translate(-2%, 2%);
+  }
+  40% {
+    transform: translate(3%, -3%);
+  }
+  50% {
+    transform: translate(-3%, 3%);
+  }
+  60% {
+    transform: translate(4%, 1%);
+  }
+  70% {
+    transform: translate(-4%, -2%);
+  }
+  80% {
+    transform: translate(2%, 4%);
+  }
+  90% {
+    transform: translate(-3%, -3%);
+  }
+}
+
+.videoContainer {
+  position: relative;
+  max-width: 1000px;
+  width: 100%;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+}
+
+.videoSkeleton {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border: 3px solid var(--main-text);
+}
+
+.videoSection {
+  border: 3px solid var(--main-text);
+  max-width: 1000px;
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.aboutVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+.aboutLandingPage {
+  display: flex;
+}
+
+.aboutImgLandingImg {
+  border: 1px solid #000;
+  border-radius: 10px;
+  width: 900px;
+  height: auto;
+  max-height: 500px;
+}
+
+.aboutImgLanding {
+  display: flex;
+  gap: 2rem;
+}
+
+.aboutImgText {
+  display: flex;
+  flex-direction: column;
+}
+
+.aboutImgText h1 {
+  font-family: ArgentumSans-Bold, sans-serif;
+  font-size: 5rem;
+  line-height: 0.9;
+  margin-top: 0;
+}
+
+.aboutImgParagraph {
+  display: flex;
+  flex-direction: column;
+}
+
+.aboutImgParagraph p,
+.aboutText p {
+  font-family: ArgentumSans-Light, sans-serif;
+  font-size: 1.7rem;
+}
+
+.aboutImgParagraph p:not(:last-child) {
+  margin-bottom: 1.5rem;
+}
+
+.videoDescription {
+  display: none;
+  position: fixed;
+  background-color: var(--main-bg);
+  color: var(--main-text);
+  border: 3px solid var(--main-text);
+  font-family: ArgentumSans-Light, sans-serif;
+  padding: 10px;
+  font-size: 14px;
+  z-index: 9999999999;
+  width: 400px;
+  pointer-events: none;
+}
+
+.videoSection:hover .videoDescription {
+  display: block;
+}
+
+@media screen and (max-width: 1680px) {
+  .aboutLandingPage {
+    flex-direction: column;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .pageWholeAbout {
+    padding: 1rem;
+  }
+
+  .videoContainer,
+  .videoSection,
+  .aboutVideo {
+    width: 100%;
+    height: auto;
+  }
+
+  .aboutLandingPage {
+    gap: 1rem;
+  }
+
+  .aboutImgText h1 {
+    font-size: 3rem;
+    text-align: center;
+  }
+
+  .aboutImgParagraph p,
+  .aboutText p {
+    font-size: 1.2rem;
+    text-align: justify;
+    padding: 0 1rem;
+  }
+
+  .aboutImgText p {
+    margin-top: -15px;
+  }
+
+  .videoSkeleton {
+    height: 56.25vw;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .aboutImgText h1 {
+    font-size: 2.5rem;
+  }
+
+  .aboutImgParagraph p,
+  .aboutText p {
+    font-size: 1rem;
+  }
+}
