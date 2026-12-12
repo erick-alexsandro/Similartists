@@ -213,6 +213,20 @@
   opacity: 0;
 }
 
+.errorMessage {
+  background-color: #ffe6e6;
+  color: #8b0000;
+  border: 1px solid #8b0000;
+  padding: 1rem 1.5rem;
+  margin: 1rem auto;
+  max-width: 600px;
+  font-family: ArgentumSans-Regular, sans-serif;
+  font-size: 1rem;
+  text-align: center;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
 .searchedArtist {
   border-right: 3px solid var(--main-text);
   height: 100vh;

@@ -12,11 +12,13 @@ export default function Finder() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [isInputHiding, setIsInputHiding] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(null);
 
   const resetState = () => {
     setIsSearching(false);
     setIsInputHiding(false);
     setIsLoading(false);
+    setErrorMessage(null);
   };
 
   const search = async () => {
@@ -32,11 +34,28 @@ export default function Finder() {
         `/api/similar?name=${encodeURIComponent(trimmed)}`
       );
       if (response.status === 404) {
-        alert(`No similar artists found for ${artistName}`);
+        const errorData = await response.json().catch(() => ({}));
+        setErrorMessage(
+          errorData.error?.message ||
+            `No similar artists found for ${artistName}`
+        );
         return;
       }
+
+      if (response.status === 429) {
+        const retryAfter = response.headers.get("Retry-After");
+        setErrorMessage(
+          retryAfter
+            ? `The music APIs are rate-limiting us right now. Please try again in ${retryAfter} second(s).`
+            : "The music APIs are rate-limiting us right now. Please try again later."
+        );
+        return;
+      }
+
       if (!response.ok) {
-        console.error(`Similar artists request failed: ${response.status}`);
+        setErrorMessage(
+          "The music APIs are temporarily unavailable. Please try again later."
+        );
         return;
       }
       const data = await response.json();
@@ -45,7 +64,9 @@ export default function Finder() {
       setArtistDescription(data.artist?.description ?? "");
       setArtists(data.similar ?? []);
     } catch (error) {
-      console.error("Error:", error);
+      setErrorMessage(
+        "The music APIs are temporarily unavailable. Please try again later."
+      );
     } finally {
       resetState();
     }
@@ -64,6 +85,11 @@ export default function Finder() {
 
   return (
     <div>
+      {errorMessage && (
+        <div className={styles.errorMessage} onClick={() => setErrorMessage(null)}>
+          {errorMessage}
+        </div>
+      )}
       {artists.length === 0 && (
         <div className={styles.searchContainer}>
           <div className={`${styles.finderBox} ${isInputHiding ? styles.fader : ""}`}>
