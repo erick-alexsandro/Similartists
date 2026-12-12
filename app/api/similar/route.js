@@ -55,9 +55,12 @@ export async function GET(request) {
         message = "Invalid artist name";
         break;
       case "ARTIST_NOT_FOUND":
+        status = 404;
+        message = `The music databases couldn't find an artist matching "${name.trim()}". Please check the spelling and try again.`;
+        break;
       case "NO_SIMILAR_DATA":
         status = 404;
-        message = "No similar artists found for " + name.trim();
+        message = `The music databases don't have similar-artist data for "${name.trim()}". Please try a different artist.`;
         break;
       case "RATE_LIMITED":
         status = 429;
