@@ -1,0 +1,100 @@
+.mainPageText {
+  max-width: 100%;
+  margin-bottom: 2rem;
+}
+
+.mainPage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 90vh;
+  padding: 0 1rem;
+}
+
+.mainPageInviteTitle {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  justify-content: center;
+  gap: 0px;
+  padding: 0 8rem;
+}
+
+.mainPageTitle {
+  font-family: ArgentumSans-Regular, sans-serif;
+  font-size: 5rem;
+  line-height: 0.9;
+}
+
+.mainPageSubtitle {
+  font-family: ArgentumSans-Light, sans-serif;
+  font-size: 2.5rem;
+  margin-top: -35px;
+}
+
+.mainPageButton {
+  font-family: ArgentumSans-Light, sans-serif;
+  font-size: 1.5rem;
+  text-decoration: none;
+  color: var(--main-text);
+  border: 3px solid var(--main-text);
+  height: 50px;
+  width: 120px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  transition: 0.3s;
+}
+
+.mainPageButton:hover {
+  cursor: pointer;
+  background-color: var(--main-text);
+  color: #ffffff;
+}
+
+.mainPageButton:hover a {
+  color: #ffffff;
+}
+
+@media screen and (max-width: 480px) {
+  .mainPageTitle {
+    font-size: 2.5rem;
+  }
+  .mainPageSubtitle {
+    font-size: 1.2rem;
+    margin-top: -20px;
+  }
+  .mainPageInviteTitle {
+    padding: 4rem 2rem;
+  }
+}
+
+@media screen and (max-width: 320px) {
+  .mainPageTitle {
+    font-size: 2rem;
+  }
+  .mainPageSubtitle {
+    font-size: 1rem;
+    margin-top: -15px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .page {
+    padding: 0 !important;
+  }
+}
+
+@media screen and (max-width: 680px) {
+  .mainPageInviteTitle {
+    padding: 4rem 1rem;
+  }
+  .mainPageTitle {
+    font-size: 3rem;
+  }
+  .mainPageSubtitle {
+    font-size: 1.5rem;
+    margin-top: -25px;
+  }
+}

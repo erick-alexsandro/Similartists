@@ -1,0 +1,143 @@
+.menuItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.menuItem p {
+  margin: 0;
+  color: var(--gray);
+  font-family: ArgentumSans-Regular, sans-serif;
+}
+
+.makeContact,
+.mailLink {
+  font-size: 2rem;
+  margin: 0;
+  position: relative;
+  width: fit-content;
+  display: inline-block;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  padding: 3rem;
+  background-color: var(--main-text);
+  color: var(--main-bg);
+  font-family: ArgentumSans-Light, sans-serif;
+  width: 100%;
+  bottom: 0;
+  position: relative;
+  height: 700px;
+  z-index: 999999999;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.footerTitle {
+  display: flex;
+  flex-direction: column;
+}
+
+.footerTitle a {
+  text-decoration: none;
+  color: var(--main-bg);
+  font-size: 1rem;
+}
+
+.footerLinks {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding-top: 5rem;
+}
+
+.footerTitle h1 {
+  font-size: 4rem;
+  margin: 0;
+}
+
+.footerContent {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 3rem 5rem 0 5rem;
+}
+
+.devMenu p {
+  margin: 0;
+  padding: 0;
+  margin-right: 10px;
+}
+
+.footerLinks a {
+  text-decoration: none;
+  color: var(--main-bg);
+  font-size: 1rem;
+  position: relative;
+  width: fit-content;
+  display: inline-block;
+}
+
+.footerLinks a::after,
+.mailLink::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 1px;
+  bottom: -2px;
+  left: 0;
+  background-color: var(--main-bg);
+  transition: width 0.3s ease-in-out;
+}
+
+.footerLinks a:hover::after,
+.mailLink:hover::after {
+  width: 100%;
+}
+
+@media screen and (max-width: 768px) {
+  .footer {
+    height: auto;
+    padding: 2rem;
+  }
+
+  .footerContent {
+    flex-direction: column;
+    padding: 2rem;
+    gap: 2rem;
+  }
+
+  .footerTitle h1 {
+    font-size: 2.5rem;
+  }
+
+  .makeContact,
+  .mailLink {
+    font-size: 1.5rem;
+  }
+
+  .footerLinks {
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .menu {
+    gap: 1.5rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .footerTitle h1 {
+    font-size: 2rem;
+  }
+
+  .makeContact,
+  .mailLink {
+    font-size: 1.2rem;
+  }
+}
