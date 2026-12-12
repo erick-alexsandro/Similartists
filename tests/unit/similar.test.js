@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { findSimilarArtists } from "../../lib/server/similar.js";
+import { findSimilarArtists, __resetCache } from "../../lib/server/similar.js";
 
 beforeEach(() => {
   process.env.SPOTIFY_CLIENT_ID = "test-client-id";
   process.env.SPOTIFY_CLIENT_SECRET = "test-client-secret";
+  __resetCache();
 });
 
 const mbCandidates = [
@@ -321,5 +322,52 @@ describe("similar.js orchestration", () => {
 
     const result = await findSimilarArtists("Deftones", { fetchImpl: fetch });
     expect(result.similar).toHaveLength(10);
+  });
+
+  it("serves repeated searches from the in-memory cache (no upstream calls)", async () => {
+    const { fetch, calls } = buildFetch();
+
+    const result1 = await findSimilarArtists("Deftones", { fetchImpl: fetch });
+    const callsAfterFirst = calls.length;
+
+    const result2 = await findSimilarArtists("Deftones", { fetchImpl: fetch });
+
+    expect(result2).toEqual(result1);
+    expect(calls.length).toBe(callsAfterFirst); // no new upstream calls
+  });
+
+  it("cache key is case-insensitive", async () => {
+    const { fetch, calls } = buildFetch();
+
+    await findSimilarArtists("Deftones", { fetchImpl: fetch });
+    const callsAfterFirst = calls.length;
+
+    await findSimilarArtists("deftones", { fetchImpl: fetch });
+
+    expect(calls.length).toBe(callsAfterFirst); // no new upstream calls
+  });
+
+  it("different artists are cached separately", async () => {
+    const { fetch, calls } = buildFetch();
+
+    await findSimilarArtists("Deftones", { fetchImpl: fetch });
+    const callsAfterFirst = calls.length;
+
+    await findSimilarArtists("Tool", { fetchImpl: fetch });
+
+    expect(calls.length).toBeGreaterThan(callsAfterFirst); // new upstream calls
+  });
+
+  it("__resetCache clears the cache", async () => {
+    const { fetch, calls } = buildFetch();
+
+    await findSimilarArtists("Deftones", { fetchImpl: fetch });
+    const callsAfterFirst = calls.length;
+
+    __resetCache();
+
+    await findSimilarArtists("Deftones", { fetchImpl: fetch });
+
+    expect(calls.length).toBeGreaterThan(callsAfterFirst); // upstream called again
   });
 });
