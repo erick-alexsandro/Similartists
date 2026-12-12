@@ -1,3 +1,5 @@
+import MainPage from "../components/MainPage.jsx";
+
 export default function Page() {
-  return <main>Home page</main>;
+  return <MainPage />;
 }

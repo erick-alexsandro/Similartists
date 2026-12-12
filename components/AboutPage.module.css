@@ -1,0 +1,59 @@
+.aboutImgLanding h1 {
+  font-family: ArgentumSans-Bold, sans-serif;
+  font-size: 5rem;
+  line-height: 0.9;
+  margin-top: 0;
+}
+
+.aboutImgLanding p,
+.aboutText p {
+  font-family: ArgentumSans-Light, sans-serif;
+  font-size: 1.7rem;
+}
+
+.aboutImgParagraph p:not(:last-child) {
+  margin-bottom: 1.5rem;
+}
+
+@media screen and (max-width: 1680px) {
+  .aboutImgLanding {
+    flex-direction: column;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .pageWholeAbout {
+    padding: 1rem;
+  }
+
+  .aboutImgLanding {
+    gap: 1rem;
+  }
+
+  .aboutImgLanding h1 {
+    font-size: 3rem;
+    text-align: center;
+  }
+
+  .aboutImgLanding p,
+  .aboutText p {
+    font-size: 1.2rem;
+    text-align: justify;
+    padding: 0 1rem;
+  }
+
+  .aboutImgText p {
+    margin-top: -15px;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .aboutImgLanding h1 {
+    font-size: 2.5rem;
+  }
+
+  .aboutImgLanding p,
+  .aboutText p {
+    font-size: 1rem;
+  }
+}
