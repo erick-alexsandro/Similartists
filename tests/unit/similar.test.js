@@ -324,6 +324,49 @@ describe("similar.js orchestration", () => {
     expect(result.similar).toHaveLength(10);
   });
 
+  it("uses exactly 11 Spotify searches per full search (1 main + 10 similars; was 21)", async () => {
+    const many = Array.from({ length: 15 }, (_, i) => ({ mbid: `s${i}`, name: `Artist ${i}` }));
+    let spotifySearchCount = 0;
+    const fetch = vi.fn(async (url) => {
+      if (url.includes("accounts.spotify.com/api/token")) {
+        return { ok: true, status: 200, headers: new Map(), json: async () => ({ access_token: "token", expires_in: 3600 }) };
+      }
+      if (url.includes("musicbrainz.org")) {
+        return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => ({ artists: mbCandidates }) };
+      }
+      if (url.includes("labs.api.listenbrainz.org")) {
+        return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => many };
+      }
+      if (url.includes("api.spotify.com/v1/search")) {
+        spotifySearchCount++;
+        return {
+          ok: true,
+          status: 200,
+          headers: new Map(),
+          json: async () => ({
+            artists: {
+              items: [
+                {
+                  name: "X",
+                  external_urls: { spotify: "u" },
+                  images: [{ url: "i", width: 300, height: 300 }],
+                },
+              ],
+            },
+          }),
+        };
+      }
+      if (url.includes("wikipedia.org")) {
+        return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => ({ query: { pages: { "1": { extract: "desc" } } } }) };
+      }
+      return { ok: true, status: 200, headers: new Map(), json: async () => ({}) };
+    });
+
+    await findSimilarArtists("Deftones", { fetchImpl: fetch });
+    // 1 (main artist) + 10 (first 10 similars) = 11, not 1 (main) + 10×2 = 21
+    expect(spotifySearchCount).toBe(11);
+  });
+
   it("serves repeated searches from the in-memory cache (no upstream calls)", async () => {
     const { fetch, calls } = buildFetch();
 
