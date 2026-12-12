@@ -1,0 +1,30 @@
+:root {
+  color: var(--main-text);
+  background-color: var(--main-bg);
+
+  --main-text: #111111;
+  --main-bg: #f8f8f8;
+  --gray: #cccccc;
+  --primary-color: #2f4ce0;
+  --secondary-color: #7beed6;
+  --accent: #5c83ea;
+
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+.text-alt-color {
+  color: var(--primary-color);
+}
+
+a {
+  color: #000000;
+  text-decoration: none;
+  transition: 0.3s;
+}
