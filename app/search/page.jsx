@@ -1,3 +1,5 @@
-export default function Page() {
-  return <main>Search page</main>;
+import Finder from "../../components/Finder.jsx";
+
+export default function SearchPage() {
+  return <Finder />;
 }
