@@ -1,21 +1,27 @@
 {
   "name": "similar-artists-app",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "vue": "^3.5.13",
-    "vue-router": "^4.5.0"
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.2.1",
-    "vite": "^6.0.5"
+    "@playwright/test": "^1.52.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "vitest": "^2.1.0",
+    "jsdom": "^26.0.0"
   }
 }
