@@ -46,7 +46,7 @@ export default function FooterComponent() {
               <div className={styles.menuItem}>
                 <p>See my portfolio</p>
                 <a href="https://ericalex.vercel.app/">
-                  Eric Alex's Portfolio
+                  Eric Alex&apos;s Portfolio
                 </a>
               </div>
               <div className={styles.menuItem}>

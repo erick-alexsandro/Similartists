@@ -83,6 +83,9 @@ export default function Finder() {
 
   const renderImage = (src, className, alt, width, height) => {
     if (src) {
+      // next/image is intentionally not used (§1.3 default: avoid Vercel image quota);
+      // right-sized Spotify image URLs with width/height/loading are used instead.
+      // eslint-disable-next-line @next/next/no-img-element
       return <img src={src} alt={alt} className={styles[className]} width={width} height={height} loading="lazy" />;
     }
     return <div className={`${styles[className]} ${styles.noImg}`} />;

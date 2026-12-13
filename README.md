@@ -35,7 +35,7 @@ A web application that helps you discover new artists similar to your favorites 
    SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
    MUSICBRAINZ_CONTACT=Similartists/1.0 (your-email@example.com)
    ```
-   Do **not** prefix these with `VITE_`. They are only read by the server-side route handlers, so the secret never reaches the browser.
+
 
 3. **Start the app:**
    ```bash
@@ -54,12 +54,6 @@ A web application that helps you discover new artists similar to your favorites 
 | `npm run test` | Run unit tests (vitest) |
 | `npm run test:e2e` | Run e2e tests (Playwright) |
 | `npm run lint` | Run ESLint |
-
-## Deploying to Vercel
-
-1. Push the repository to GitHub and import it in Vercel (framework preset: **Next.js**).
-2. In **Settings → Environment Variables**, add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `MUSICBRAINZ_CONTACT` for Production (and Preview if needed).
-3. Deploy. If you change an env var later, **redeploy**, because changes only apply to new deployments.
 
 ## Routes
 
