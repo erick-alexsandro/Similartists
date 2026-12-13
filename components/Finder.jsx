@@ -17,12 +17,14 @@ export default function Finder() {
   const [errorMessage, setErrorMessage] = useState(null);
 
   const resetState = () => {
-    setIsSearching(false);
     setIsInputHiding(false);
     setIsLoading(false);
     setErrorMessage(null);
     setArtistImageWidth(null);
     setArtistImageHeight(null);
+    // Debounce: keep isSearching=true for 2s to prevent rapid re-search
+    // which triggers upstream rate limits and timeouts
+    setTimeout(() => setIsSearching(false), 2000);
   };
   const search = async () => {
     if (isSearching) return;

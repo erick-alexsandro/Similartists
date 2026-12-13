@@ -39,7 +39,7 @@ describe("GET /api/similar", () => {
     const res = await GET(mockRequest("http://localhost/api/similar?name=Deftones"));
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe(
-      "public, s-maxage=86400, stale-while-revalidate=604800"
+      "private, s-maxage=0, stale-while-revalidate=604800"
     );
     const body = await res.json();
     expect(body).toEqual(mockData);
