@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest",
+    "test": "vitest --run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -18,10 +18,12 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@netlify/next": "^1.4.9",
     "@playwright/test": "^1.52.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
-    "vitest": "^2.1.0",
-    "jsdom": "^26.0.0"
+    "jsdom": "^26.0.0",
+    "netlify-cli": "^27.29.0",
+    "vitest": "^2.1.0"
   }
 }
