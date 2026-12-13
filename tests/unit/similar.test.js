@@ -162,6 +162,21 @@ describe("similar.js orchestration", () => {
     await expect(findSimilarArtists("asdfghjkl", { fetchImpl: fetch })).rejects.toMatchObject({ code: "ARTIST_NOT_FOUND" });
   });
 
+  it("throws UPSTREAM_ERROR (not ARTIST_NOT_FOUND) when MusicBrainz errors entirely", async () => {
+    const fetch = vi.fn(async (url) => {
+      if (url.includes("accounts.spotify.com/api/token")) {
+        return { ok: true, status: 200, headers: new Map(), json: async () => ({ access_token: "token", expires_in: 3600 }) };
+      }
+      if (url.includes("musicbrainz.org")) {
+        // MusicBrainz returns 503 — an upstream failure, not "no artist found"
+        return { ok: false, status: 503, headers: new Map(), json: async () => ({}) };
+      }
+      return { ok: true, status: 200, headers: new Map(), json: async () => ({}) };
+    });
+
+    await expect(findSimilarArtists("kendrick lamar", { fetchImpl: fetch })).rejects.toMatchObject({ code: "UPSTREAM_ERROR" });
+  });
+
   it("throws NO_SIMILAR_DATA when all LB candidates return empty", async () => {
     const fetch = vi.fn(async (url) => {
       if (url.includes("accounts.spotify.com/api/token")) {
