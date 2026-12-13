@@ -14,14 +14,14 @@ describe("pickImage", () => {
       { url: "medium.jpg", width: 300, height: 300 },
       { url: "large.jpg", width: 640, height: 640 },
     ];
-    expect(pickImage(images, 300)).toBe("medium.jpg");
-    expect(pickImage(images, 640)).toBe("large.jpg");
-    expect(pickImage(images, 100)).toBe("small.jpg");
+    expect(pickImage(images, 300)).toEqual({ url: "medium.jpg", width: 300, height: 300 });
+    expect(pickImage(images, 640)).toEqual({ url: "large.jpg", width: 640, height: 640 });
+    expect(pickImage(images, 100)).toEqual({ url: "small.jpg", width: 64, height: 64 });
   });
 
   it("uses the larger dimension when width/height differ", () => {
     const images = [{ url: "wide.jpg", width: 1000, height: 100 }];
-    expect(pickImage(images, 300)).toBe("wide.jpg");
+    expect(pickImage(images, 300)).toEqual({ url: "wide.jpg", width: 1000, height: 100 });
   });
 
   it("falls back gracefully when images lack dimensions", () => {
