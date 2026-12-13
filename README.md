@@ -16,10 +16,8 @@ A web application that helps you discover new artists similar to your favorites 
   
 ## Technologies
 
-- Vue.js
-- Vue Router
-- Vite
-- Vercel Serverless Functions (Spotify auth + API proxies)
+- Next.js (App Router)
+- React
 - MusicBrainz + ListenBrainz Labs (similar artists)
 - Spotify API (artist images + links)
 - Wikipedia API (artist descriptions)
@@ -35,49 +33,41 @@ A web application that helps you discover new artists similar to your favorites 
    ```env
    SPOTIFY_CLIENT_ID=your_spotify_client_id
    SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
+   MUSICBRAINZ_CONTACT=Similartists/1.0 (your-email@example.com)
    ```
-   Do **not** prefix these with `VITE_`. They are only read by the serverless functions in `api/`, so the secret never reaches the browser.
+   Do **not** prefix these with `VITE_`. They are only read by the server-side route handlers, so the secret never reaches the browser.
 
-3. **Install the Vercel CLI and link the project** (once):
+3. **Start the app:**
    ```bash
-   npm i -g vercel
-   vercel login
-   vercel link
+   npm run dev
    ```
 
-4. **Start the app with the API functions:**
-   ```bash
-   vercel dev
-   ```
-
-5. Open http://localhost:3000, click "Find", and enter an artist name.
-
-> `npm run dev` alone only starts Vite. The MusicBrainz/ListenBrainz proxies work, but `/api/spotify-token` does not, so images and Spotify links will fail.
+4. Open http://localhost:3000, click "Find", and enter an artist name.
 
 ### Available scripts
 
 | Script | Purpose |
 |---|---|
-| `vercel dev` | Run Vite and the `api/` functions locally |
-| `npm run dev` | Start only the Vite dev server (no Spotify token endpoint) |
+| `npm run dev` | Start Next.js dev server (API routes included) |
 | `npm run build` | Build for production |
-| `npm run preview` | Preview the production build locally |
+| `npm run start` | Start the production server locally |
+| `npm run test` | Run unit tests (vitest) |
+| `npm run test:e2e` | Run e2e tests (Playwright) |
+| `npm run lint` | Run ESLint |
 
 ## Deploying to Vercel
 
-1. Push the repository to GitHub and import it in Vercel (framework preset: **Vite**).
-2. In **Settings → Environment Variables**, add `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` for Production (and Preview if needed).
+1. Push the repository to GitHub and import it in Vercel (framework preset: **Next.js**).
+2. In **Settings → Environment Variables**, add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `MUSICBRAINZ_CONTACT` for Production (and Preview if needed).
 3. Deploy. If you change an env var later, **redeploy**, because changes only apply to new deployments.
 
-The `api/` folder contains the serverless functions:
+## Routes
 
 | Route | Purpose |
 |---|---|
-| `/api/spotify-token` | Gets a Spotify client-credentials token using the server-side env vars |
-| `/api/musicbrainz` | Proxies MusicBrainz artist search (name → MBID) |
-| `/api/listenbrainz` | Proxies ListenBrainz Labs similar-artists lookup |
-
-`vercel.json` rewrites `/search` to `index.html` so refreshing that page works.
+| `/` | Landing page (MainPage + About section) |
+| `/search` | Artist search (Finder component, calls `GET /api/similar?name=`) |
+| `/api/similar` | BFF endpoint: one browser request per search, aggregates MusicBrainz → ListenBrainz → Spotify + Wikipedia |
 
 ## API keys you need
 

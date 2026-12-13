@@ -1,0 +1,340 @@
+.skeleton {
+  background-color: #f0f0f0;
+  animation: colorPulse 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.skeleton.finder-artist-image {
+  width: 400px;
+  height: 400px;
+  transition: all 0.5s ease-in-out;
+}
+
+.skeleton.finder-artist-title {
+  width: 80%;
+  height: 50px;
+  margin: 20px 0;
+  transition: all 0.5s ease-in-out;
+}
+
+.skeleton.finder-artist-description {
+  width: 100%;
+  height: 300px;
+  transition: all 0.5s ease-in-out;
+}
+
+.skeleton.artist-image {
+  width: 100px;
+  height: 100px;
+  transition: all 0.5s ease-in-out;
+}
+
+.skeleton.artist-title {
+  width: 150px;
+  height: 24px;
+  margin-bottom: 8px;
+  transition: all 0.5s ease-in-out;
+}
+
+.skeleton.artist-description {
+  width: 500%;
+  height: 100px;
+  transition: all 0.5s ease-in-out;
+}
+
+@keyframes colorPulse {
+  0% {
+    background-color: #f0f0f0;
+  }
+  50% {
+    background-color: #e0e0e0;
+  }
+  100% {
+    background-color: #f0f0f0;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.searchContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+}
+.finderSearchedContainer {
+  display: flex;
+  flex-direction: column;
+  width: 85%;
+  margin: 0 auto;
+  position: sticky;
+  top: 8rem;
+}
+.finderArtistImage {
+  width: 400px;
+  height: 400px;
+  object-fit: cover;
+  border-radius: 15px;
+  border: 3px solid var(--main-text);
+}
+.finderArtistTitle {
+  font-family: ArgentumSans-Black, sans-serif;
+  font-size: 2rem;
+}
+.finderPage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8rem;
+  height: auto;
+}
+
+.finderResultArtists {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  margin-left: auto;
+  padding-left: 2rem;
+  transition: all 0.5s ease-in-out;
+}
+
+.finderResult {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  justify-content: space-between;
+  min-height: calc(100vh - 8rem);
+}
+
+.artistImage {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 50%;
+  min-width: 100px;
+  min-height: 100px;
+  max-width: 100px;
+  max-height: 100px;
+  border: 3px solid var(--main-text);
+}
+
+.artistCard {
+  display: flex;
+  flex-direction: column;
+  animation: slideIn 0.5s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 0.1s);
+}
+
+.artistSingleCard {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 0 10px;
+  padding: 15px 30px;
+  cursor: pointer;
+}
+
+/* Artist name with footer-style underline on hover */
+.artistInfo h3 {
+  font-family: ArgentumSans-Bold, sans-serif;
+  font-size: 1rem;
+  margin: 0 0 4px 0;
+  position: relative;
+  width: 100%;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artistInfo h3::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 1px;
+  bottom: -2px;
+  left: 0;
+  background-color: var(--main-text);
+  transition: width 0.3s ease-in-out;
+}
+
+.artistSingleCard:hover .artistInfo h3::after {
+  width: 100%;
+}
+
+.artistInfo p {
+  font-family: ArgentumSans-Light, sans-serif;
+  font-size: 0.9rem;
+}
+
+.finderArtistDescription {
+  font-family: ArgentumSans-Light, sans-serif;
+  font-size: 1rem;
+  margin-top: 10px;
+}
+
+.finderBox input {
+  width: 100vw;
+  height: 100vh;
+  border: 1px solid var(--main-text);
+  font-size: 5rem;
+  font-family: ArgentumSans-Light, sans-serif;
+  text-align: left;
+  padding-left: 15rem;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.finderBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  opacity: 1;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.finderBox.fader {
+  opacity: 0;
+}
+
+.errorMessage {
+  background-color: #ffe6e6;
+  color: #8b0000;
+  border: 1px solid #8b0000;
+  padding: 1rem 1.5rem;
+  margin: 1rem auto;
+  max-width: 600px;
+  font-family: ArgentumSans-Regular, sans-serif;
+  font-size: 1rem;
+  text-align: center;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.searchedArtist {
+  border-right: 3px solid var(--main-text);
+  height: 100vh;
+  position: fixed;
+  width: 50%;
+  left: 0;
+  top: 0;
+  padding-top: 8rem;
+}
+
+@media screen and (max-width: 1470px) {
+  .searchedArtist {
+    width: 90%;
+    border-right: none;
+    border-bottom: 2px solid var(--main-text);
+    height: auto;
+    position: relative;
+    padding-top: 0;
+  }
+
+  .finderSearchedContainer {
+    position: relative;
+    top: 0;
+    padding: 20px;
+  }
+
+  .finderResult {
+    flex-direction: column;
+    animation: fadeIn 0.8s ease-out;
+  }
+
+  .finderResultArtists {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .artistSingleCard {
+    margin: 10px;
+    padding: 10px;
+  }
+
+  .finderSearchedContainer {
+    width: 100%;
+  }
+
+  .finderBox input {
+    text-align: center;
+    padding-left: 0;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .artistSingleCard {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .finderBox input {
+    font-size: 2rem;
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .finderArtistImage {
+    width: 80vw;
+    height: 80vw;
+  }
+  .skeleton.artistImage {
+    width: 80vw;
+    height: 80vw;
+  }
+
+  .finderResultArtists {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  .artistCard {
+    width: 100%;
+  }
+
+  .artistSingleCard {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .artistInfo {
+    text-align: center;
+  }
+
+  .finderSearchedContainer {
+    width: 100%;
+    padding: 10px;
+  }
+
+  .finderArtistTitle {
+    font-size: 1.5rem;
+  }
+
+  .finderArtistDescription {
+    font-size: 0.9rem;
+  }
+}
+
+.noImg {
+  background-color: var(--gray);
+}
