@@ -7,6 +7,8 @@ export default function Finder() {
   const [artistName, setArtistName] = useState("");
   const [artistTitle, setArtistTitle] = useState("");
   const [artistImage, setArtistImage] = useState("");
+  const [artistImageWidth, setArtistImageWidth] = useState(null);
+  const [artistImageHeight, setArtistImageHeight] = useState(null);
   const [artistDescription, setArtistDescription] = useState("");
   const [artists, setArtists] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -19,8 +21,9 @@ export default function Finder() {
     setIsInputHiding(false);
     setIsLoading(false);
     setErrorMessage(null);
+    setArtistImageWidth(null);
+    setArtistImageHeight(null);
   };
-
   const search = async () => {
     if (isSearching) return;
     const trimmed = artistName.trim();
@@ -61,6 +64,8 @@ export default function Finder() {
       const data = await response.json();
       setArtistTitle(data.matched?.name ?? "");
       setArtistImage(data.artist?.image ?? "");
+      setArtistImageWidth(data.artist?.imageWidth ?? null);
+      setArtistImageHeight(data.artist?.imageHeight ?? null);
       setArtistDescription(data.artist?.description ?? "");
       setArtists(data.similar ?? []);
     } catch (error) {
@@ -76,9 +81,9 @@ export default function Finder() {
     if (event.key === "Enter") search();
   };
 
-  const renderImage = (src, className, alt) => {
+  const renderImage = (src, className, alt, width, height) => {
     if (src) {
-      return <img src={src} alt={alt} className={styles[className]} />;
+      return <img src={src} alt={alt} className={styles[className]} width={width} height={height} loading="lazy" />;
     }
     return <div className={`${styles[className]} ${styles.noImg}`} />;
   };
@@ -109,7 +114,7 @@ export default function Finder() {
           <div className={styles.finderResult}>
             <div className={styles.searchedArtist}>
               <div className={styles.finderSearchedContainer}>
-                {renderImage(artistImage, "finderArtistImage", "artist-image")}
+                {renderImage(artistImage, "finderArtistImage", "artist-image", artistImageWidth, artistImageHeight)}
                 <h1 className={styles.finderArtistTitle}>{artistTitle}</h1>
                 <p className={styles.finderArtistDescription}>
                   {artistDescription}
@@ -125,7 +130,7 @@ export default function Finder() {
                     rel="noopener noreferrer"
                   >
                     <div className={styles.artistSingleCard}>
-                      {renderImage(artist.image, "artistImage", artist.name)}
+                      {renderImage(artist.image, "artistImage", artist.name, artist.imageWidth, artist.imageHeight)}
                       <div className={styles.artistInfo}>
                         <h3>{artist.name}</h3>
                       </div>

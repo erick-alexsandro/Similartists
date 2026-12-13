@@ -367,6 +367,59 @@ describe("similar.js orchestration", () => {
     expect(spotifySearchCount).toBe(11);
   });
 
+  it("right-sizes images: main artist gets 640px target, similars get 300px target (§7 Phase 4)", async () => {
+    const fetch = vi.fn(async (url) => {
+      if (url.includes("accounts.spotify.com/api/token")) {
+        return { ok: true, status: 200, headers: new Map(), json: async () => ({ access_token: "token", expires_in: 3600 }) };
+      }
+      if (url.includes("musicbrainz.org")) {
+        return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => ({ artists: mbCandidates }) };
+      }
+      if (url.includes("labs.api.listenbrainz.org")) {
+        return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => lbData };
+      }
+      if (url.includes("api.spotify.com/v1/search")) {
+        return {
+          ok: true,
+          status: 200,
+          headers: new Map(),
+          json: async () => ({
+            artists: {
+              items: [
+                {
+                  name: "X",
+                  external_urls: { spotify: "u" },
+                  images: [
+                    { url: "small.jpg", width: 300, height: 300 },
+                    { url: "large.jpg", width: 640, height: 640 },
+                  ],
+                },
+              ],
+            },
+          }),
+        };
+      }
+      if (url.includes("wikipedia.org")) {
+        return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => ({ query: { pages: { "1": { extract: "desc" } } } }) };
+      }
+      return { ok: true, status: 200, headers: new Map(), json: async () => ({}) };
+    });
+
+    const result = await findSimilarArtists("Deftones", { fetchImpl: fetch });
+
+    // Main artist (target 640) picks large.jpg
+    expect(result.artist.imageWidth).toBe(640);
+    expect(result.artist.imageHeight).toBe(640);
+    expect(result.artist.image).toBe("large.jpg");
+
+    // Similar artists (target 300) pick small.jpg
+    result.similar.forEach((a) => {
+      expect(a.imageWidth).toBe(300);
+      expect(a.imageHeight).toBe(300);
+      expect(a.image).toBe("small.jpg");
+    });
+  });
+
   it("serves repeated searches from the in-memory cache (no upstream calls)", async () => {
     const { fetch, calls } = buildFetch();
 
