@@ -420,6 +420,56 @@ describe("similar.js orchestration", () => {
     });
   });
 
+  it("does not leak speculative-enrichment warnings when first LB candidate is empty (§7 Phase 4 item 3)", async () => {
+    let lbCount = 0;
+    const fetch2 = vi.fn(async (url) => {
+      if (url.includes("accounts.spotify.com/api/token")) {
+        return { ok: true, status: 200, headers: new Map(), json: async () => ({ access_token: "token", expires_in: 3600 }) };
+      }
+      if (url.includes("musicbrainz.org")) {
+        return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => ({ artists: mbCandidates }) };
+      }
+      if (url.includes("labs.api.listenbrainz.org")) {
+        lbCount++;
+        if (lbCount === 1) {
+          return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => [] };
+        }
+        return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => lbData };
+      }
+      if (url.includes("api.spotify.com/v1/search")) {
+        return {
+          ok: true,
+          status: 200,
+          headers: new Map(),
+          json: async () => ({
+            artists: {
+              items: [
+                {
+                  name: "Deftones",
+                  external_urls: { spotify: "u" },
+                  images: [{ url: "i", width: 300, height: 300 }],
+                },
+              ],
+            },
+          }),
+        };
+      }
+      if (url.includes("wikipedia.org")) {
+        return { ok: true, status: 200, headers: new Map([["content-type", "application/json"]]), json: async () => ({ query: { pages: { "1": { extract: "desc" } } } }) };
+      }
+      return { ok: true, status: 200, headers: new Map(), json: async () => ({}) };
+    });
+
+    const result = await findSimilarArtists("Deftones", { fetchImpl: fetch2 });
+
+    // Matched candidate is #2 (Deftones Tribute)
+    expect(result.matched.name).toBe("Deftones Tribute");
+    expect(result.artist.name).toBe("Deftones Tribute");
+    // No spurious warning from candidate 1's speculative Spotify enrichment
+    const spotifyWarnings = result.warnings.filter((w) => w.source === "spotify");
+    expect(spotifyWarnings).toEqual([]);
+  });
+
   it("serves repeated searches from the in-memory cache (no upstream calls)", async () => {
     const { fetch, calls } = buildFetch();
 
