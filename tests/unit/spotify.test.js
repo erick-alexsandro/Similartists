@@ -99,6 +99,8 @@ describe("searchArtist (BUG-03, BUG-17)", () => {
     );
     expect(searchCalls).toHaveLength(1);
     expect(result.image).toBe("https://i.scdn.co/img.jpg");
+    expect(result.imageWidth).toBe(640);
+    expect(result.imageHeight).toBe(640);
     expect(result.spotifyUrl).toBe("https://spotify.com/artist/deftones");
   });
 
@@ -122,6 +124,8 @@ describe("searchArtist (BUG-03, BUG-17)", () => {
 
     const result = await searchArtist("Nonexistent", fetch);
     expect(result.image).toBeNull();
+    expect(result.imageWidth).toBeNull();
+    expect(result.imageHeight).toBeNull();
     expect(result.spotifyUrl).toBeNull();
   });
 
@@ -161,6 +165,8 @@ describe("searchArtist (BUG-03, BUG-17)", () => {
     const result = await searchArtist("DEFTONES", fetch);
     // Exact case-insensitive match on first item
     expect(result.image).toBe("i1");
+    expect(result.imageWidth).toBe(300);
+    expect(result.imageHeight).toBe(300);
     expect(result.spotifyUrl).toBe("u1");
   });
 });
