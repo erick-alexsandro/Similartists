@@ -91,7 +91,9 @@ export async function GET(request) {
     status: 200,
     headers: {
       "Content-Type": "application/json",
-      "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
+      // Disable CDN caching (s-maxage=0) — in-memory cache handles 24h TTL per instance.
+      // Prevents CDN cache key issues with query params.
+      "Cache-Control": "private, s-maxage=0, stale-while-revalidate=604800",
     },
   });
 }
