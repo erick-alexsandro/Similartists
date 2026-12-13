@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && netlify deploy --build --dir=.next",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest --run",
