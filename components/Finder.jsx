@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import styles from "./FinderStyles.module.css";
 
 export default function Finder() {
@@ -15,17 +15,40 @@ export default function Finder() {
   const [isSearching, setIsSearching] = useState(false);
   const [isInputHiding, setIsInputHiding] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
+  const toastTimer = useRef(null);
+
+  const clearToastTimer = () => {
+    if (toastTimer.current) {
+      clearTimeout(toastTimer.current);
+      toastTimer.current = null;
+    }
+  };
 
   const resetState = () => {
     setIsInputHiding(false);
     setIsLoading(false);
-    setErrorMessage(null);
     setArtistImageWidth(null);
     setArtistImageHeight(null);
-    // Debounce: keep isSearching=true for 2s to prevent rapid re-search
-    // which triggers upstream rate limits and timeouts
-    setTimeout(() => setIsSearching(false), 2000);
+    setIsSearching(false);
   };
+
+  const handleDismiss = () => {
+    clearToastTimer();
+    setErrorMessage(null);
+  };
+
+  const handleRetry = () => {
+    clearToastTimer();
+    setErrorMessage(null);
+    search();
+  };
+
+  const showError = (message) => {
+    clearToastTimer();
+    setErrorMessage(message);
+    toastTimer.current = setTimeout(() => setErrorMessage(null), 5000);
+  };
+
   const search = async () => {
     if (isSearching) return;
     const trimmed = artistName.trim();
@@ -40,7 +63,7 @@ export default function Finder() {
       );
       if (response.status === 404) {
         const errorData = await response.json().catch(() => ({}));
-        setErrorMessage(
+        showError(
           errorData.error?.message ||
             `No similar artists found for ${artistName}`
         );
@@ -49,7 +72,7 @@ export default function Finder() {
 
       if (response.status === 429) {
         const retryAfter = response.headers.get("Retry-After");
-        setErrorMessage(
+        showError(
           retryAfter
             ? `The music APIs are rate-limiting us right now. Please try again in ${retryAfter} second(s).`
             : "The music APIs are rate-limiting us right now. Please try again later."
@@ -58,7 +81,7 @@ export default function Finder() {
       }
 
       if (!response.ok) {
-        setErrorMessage(
+        showError(
           "The music APIs are temporarily unavailable. Please try again later."
         );
         return;
@@ -71,7 +94,7 @@ export default function Finder() {
       setArtistDescription(data.artist?.description ?? "");
       setArtists(data.similar ?? []);
     } catch (error) {
-      setErrorMessage(
+      showError(
         "The music APIs are temporarily unavailable. Please try again later."
       );
     } finally {
@@ -96,8 +119,18 @@ export default function Finder() {
   return (
     <div>
       {errorMessage && (
-        <div className={styles.errorMessage} onClick={() => setErrorMessage(null)}>
-          {errorMessage}
+        <div className={`${styles.toast} ${styles.errorToast}`} role="alert" aria-live="polite">
+          <span className={styles.toastMessage}>
+            {errorMessage}
+          </span>
+          <div className={styles.toastActions}>
+            <button type="button" className={styles.toastDismiss} onClick={handleDismiss}>
+              Dismiss
+            </button>
+            <button type="button" className={styles.toastRetry} onClick={handleRetry}>
+              Try again
+            </button>
+          </div>
         </div>
       )}
       {artists.length === 0 && (
