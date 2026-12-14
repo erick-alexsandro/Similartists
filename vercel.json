@@ -1,9 +1,0 @@
-  {
-    "redirects": [
-      {
-        "source": "/:path*",
-        "destination": "https://similartists.netlify.app/:path*",
-        "statusCode": 301
-      }
-    ]
-  }
