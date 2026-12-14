@@ -8,7 +8,7 @@ const nextConfig = {
     return [
       {
         source: "/:path*",
-        destination: "https://https://similartists.netlify.app/:path*",
+        destination: "https://similartists.netlify.app/:path*",
         permanent: true,
       },
     ];
