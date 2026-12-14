@@ -338,3 +338,92 @@
 .noImg {
   background-color: var(--gray);
 }
+
+.toast {
+  position: fixed;
+  top: 6.5rem;
+  right: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--main-bg);
+  color: var(--main-text);
+  border: 3px solid var(--main-text);
+  animation: slideIn 0.3s ease-out;
+  z-index: 10000;
+  max-width: 400px;
+  font-family: ArgentumSans-Regular, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.toast.hide {
+  animation: slideOut 0.3s ease-in forwards;
+}
+
+@keyframes slideOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(120%); }
+}
+
+.toastMessage {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--main-text);
+  font-family: ArgentumSans-Light, sans-serif;
+  white-space: pre-wrap;
+}
+
+.toastActions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  justify-content: flex-end;
+}
+
+.toastDismiss,
+.toastRetry {
+  padding: 0.45rem 1rem;
+  border: 3px solid var(--main-text);
+  font-family: ArgentumSans-Light, sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.toastDismiss {
+  background-color: transparent;
+  color: var(--main-text);
+}
+
+.toastDismiss:hover {
+  background-color: var(--main-text);
+  color: var(--main-bg);
+}
+
+.toastRetry {
+  background-color: var(--main-text);
+  color: var(--main-bg);
+}
+
+.toastRetry:hover {
+  background-color: var(--main-bg);
+  color: var(--main-text);
+}
+
+.toastDismiss:focus-visible,
+.toastRetry:focus-visible {
+  outline: 2px solid var(--main-text);
+  outline-offset: 2px;
+}
+
+.errorToast {
+  border-color: var(--main-text);
+}
+
+@media screen and (max-width: 768px) {
+  .toast {
+    top: 5.5rem;
+    right: 1rem;
+    left: 1rem;
+    max-width: none;
+  }
+}
