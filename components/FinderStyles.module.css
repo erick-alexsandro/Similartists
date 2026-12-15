@@ -24,7 +24,7 @@
 
 .skeleton.artist-image {
   width: 100px;
-  height: 100px;
+  aspect-ratio: var(--artist-aspect-ratio);
   transition: all 0.5s ease-in-out;
 }
 
@@ -36,7 +36,7 @@
 }
 
 .skeleton.artist-description {
-  width: 500%;
+  width: 100%;
   height: 100px;
   transition: all 0.5s ease-in-out;
 }
@@ -66,10 +66,10 @@
 
 .searchContainer {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
 }
 .finderSearchedContainer {
   display: flex;
@@ -95,7 +95,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin-top: 8rem;
   height: auto;
 }
 
@@ -106,6 +105,8 @@
   margin-left: auto;
   padding-left: 2rem;
   transition: all 0.5s ease-in-out;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
 }
 
 .finderResult {
@@ -113,7 +114,8 @@
   flex-direction: row;
   width: 100%;
   justify-content: space-between;
-  min-height: calc(100vh - 8rem);
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
 }
 
 .artistImage {
@@ -185,28 +187,51 @@
 }
 
 .finderBox input {
-  width: 100vw;
-  height: 100vh;
-  border: 1px solid var(--main-text);
-  font-size: 5rem;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: 3rem;
   font-family: ArgentumSans-Light, sans-serif;
   text-align: left;
-  padding-left: 15rem;
+  padding: 0 5rem;
   word-wrap: break-word;
   overflow-wrap: break-word;
   white-space: normal;
+  color: var(--main-text);
+  caret-color: var(--main-text);
+}
+
+.finderBox input:focus {
+  outline: none;
+}
+
+.finderBox input:focus-visible {
+  outline: 3px solid var(--main-text);
+  outline-offset: -6px;
+}
+
+.finderBox input::placeholder {
+  color: var(--main-text);
+  opacity: 0.5;
 }
 
 .finderBox {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
   transform-origin: center;
   opacity: 1;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
 }
 
 .finderBox.fader {
@@ -275,8 +300,7 @@
   }
 
   .finderBox input {
-    text-align: center;
-    padding-left: 0;
+    padding: 0 2rem;
   }
 }
 
@@ -288,8 +312,7 @@
 
   .finderBox input {
     font-size: 2rem;
-    padding-left: 0;
-    text-align: center;
+    padding: 0 2rem;
   }
 
   .finderArtistImage {

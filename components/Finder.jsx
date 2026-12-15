@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import styles from "./FinderStyles.module.css";
+import FooterComponent from "./FooterComponent.jsx";
 
 export default function Finder() {
   const [artistName, setArtistName] = useState("");
@@ -25,11 +26,17 @@ export default function Finder() {
   };
 
   const resetState = () => {
-    setIsInputHiding(false);
-    setIsLoading(false);
-    setArtistImageWidth(null);
-    setArtistImageHeight(null);
-    setIsSearching(false);
+    // Two rAF frames: 1) schedule state clear, 2) actually clear after paint
+    // Ensures skeleton is visible for at least one frame
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setIsInputHiding(false);
+        setIsLoading(false);
+        setArtistImageWidth(null);
+        setArtistImageHeight(null);
+        setIsSearching(false);
+      });
+    });
   };
 
   const handleDismiss = () => {
@@ -119,7 +126,7 @@ export default function Finder() {
   return (
     <div>
       {errorMessage && (
-        <div className={`${styles.toast} ${styles.errorToast}`} role="alert" aria-live="polite">
+        <div className={`${styles.toast} ${styles.errorToast}`} role="alert" aria-live="polite" data-testid="error-toast">
           <span className={styles.toastMessage}>
             {errorMessage}
           </span>
@@ -134,7 +141,7 @@ export default function Finder() {
         </div>
       )}
       {artists.length === 0 && (
-        <div className={styles.searchContainer}>
+        <div className={styles.searchContainer} data-testid="search-container">
           <div className={`${styles.finderBox} ${isInputHiding ? styles.fader : ""}`}>
             <input
               onKeyUp={handleKeyUp}
@@ -142,68 +149,74 @@ export default function Finder() {
               onChange={(event) => setArtistName(event.target.value)}
               type="text"
               placeholder="Search for an artist"
+              aria-label="Search for an artist"
+              autoFocus
               disabled={isSearching}
+              data-testid="search-input"
             />
           </div>
         </div>
       )}
-      <div className={styles.finderPage}>
-        {artists.length > 0 && (
-          <div className={styles.finderResult}>
-            <div className={styles.searchedArtist}>
-              <div className={styles.finderSearchedContainer}>
-                {renderImage(artistImage, "finderArtistImage", "artist-image", artistImageWidth, artistImageHeight)}
-                <h1 className={styles.finderArtistTitle}>{artistTitle}</h1>
-                <p className={styles.finderArtistDescription}>
-                  {artistDescription}
-                </p>
+      {(artists.length > 0 || isLoading) && (
+        <div className={styles.finderPage} data-testid="finder-page">
+          {artists.length > 0 && (
+            <div className={styles.finderResult} data-testid="finder-result">
+              <div className={styles.searchedArtist} data-testid="searched-artist">
+                <div className={styles.finderSearchedContainer}>
+                  {renderImage(artistImage, "finderArtistImage", "artist-image", artistImageWidth, artistImageHeight)}
+                  <h1 className={styles.finderArtistTitle}>{artistTitle}</h1>
+                  <p className={styles.finderArtistDescription}>
+                    {artistDescription}
+                  </p>
+                </div>
+              </div>
+              <div className={styles.finderResultArtists} data-testid="finder-result-artists">
+                {artists.map((artist, index) => (
+                  <div key={artist.mbid ?? `similar-${index}`} className={styles.artistCard} data-testid="artistCard">
+                    <a
+                      href={artist.spotifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <div className={styles.artistSingleCard}>
+                        {renderImage(artist.image, "artistImage", artist.name, artist.imageWidth, artist.imageHeight)}
+                        <div className={styles.artistInfo}>
+                          <h3>{artist.name}</h3>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+                ))}
               </div>
             </div>
-            <div className={styles.finderResultArtists}>
-              {artists.map((artist, index) => (
-                <div key={artist.mbid ?? `similar-${index}`} className={styles.artistCard}>
-                  <a
-                    href={artist.spotifyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+          )}
+          {isLoading && (
+            <div className={styles.finderResult} data-testid="finder-result-loading">
+              <div className={styles.searchedArtist} data-testid="searched-artist-loading">
+                <div className={styles.finderSearchedContainer}>
+                  <div className={`${styles.skeleton} ${styles.finderArtistImage}`} />
+                  <div className={`${styles.skeleton} ${styles.finderArtistTitle}`} />
+                  <div className={`${styles.skeleton} ${styles.finderArtistDescription}`} />
+                </div>
+              </div>
+              <div className={styles.finderResultArtists} data-testid="finder-result-artists-loading">
+                {[...Array(10)].map((_, n) => (
+                  <div key={n} className={styles.artistCard}>
                     <div className={styles.artistSingleCard}>
-                      {renderImage(artist.image, "artistImage", artist.name, artist.imageWidth, artist.imageHeight)}
+                      <div className={`${styles.skeleton} ${styles.artistImage}`} />
                       <div className={styles.artistInfo}>
-                        <h3>{artist.name}</h3>
+                        <div className={`${styles.skeleton} ${styles.artistTitle}`} />
+                        <div className={`${styles.skeleton} ${styles.artistDescription}`} />
                       </div>
                     </div>
-                  </a>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {isLoading && (
-          <div className={styles.finderResult}>
-            <div className={styles.searchedArtist}>
-              <div className={styles.finderSearchedContainer}>
-                <div className={`${styles.skeleton} ${styles.finderArtistImage}`} />
-                <div className={`${styles.skeleton} ${styles.finderArtistTitle}`} />
-                <div className={`${styles.skeleton} ${styles.finderArtistDescription}`} />
+                  </div>
+                ))}
               </div>
             </div>
-            <div className={styles.finderResultArtists}>
-              {[...Array(10)].map((_, n) => (
-                <div key={n} className={styles.artistCard}>
-                  <div className={styles.artistSingleCard}>
-                    <div className={`${styles.skeleton} ${styles.artistImage}`} />
-                    <div className={styles.artistInfo}>
-                      <div className={`${styles.skeleton} ${styles.artistTitle}`} />
-                      <div className={`${styles.skeleton} ${styles.artistDescription}`} />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
+      {artists.length > 0 && <FooterComponent />}
     </div>
   );
 }

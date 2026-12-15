@@ -3,7 +3,7 @@ import styles from "./NavBar.module.css";
 
 export default function NavBar() {
   return (
-    <nav className={styles.navbarContainer}>
+    <nav className={styles.navbarContainer} data-testid="navbar">
       <div className={styles.navbarLogo}>
         <Link href="/">Similartists</Link>
       </div>
