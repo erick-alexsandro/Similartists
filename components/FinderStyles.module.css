@@ -1,57 +1,78 @@
+.loadingStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skeleton {
-  background-color: #f0f0f0;
-  animation: colorPulse 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  background-color: #dedede;
+  animation: colorPulse 1.5s ease-in-out infinite alternate;
 }
 
-.skeleton.finder-artist-image {
-  width: 400px;
-  height: 400px;
-  transition: all 0.5s ease-in-out;
+.loadingResult .finderArtistImage,
+.loadingResult .artistImage {
+  border: .5px solid var(--main-text);
 }
 
-.skeleton.finder-artist-title {
-  width: 80%;
-  height: 50px;
-  margin: 20px 0;
-  transition: all 0.5s ease-in-out;
+.loadingResult .finderArtistTitle {
+  width: min(65%, 15rem);
+  height: 1em;
+  margin: 0.67em 0;
+  border-radius: 4px;
+  border: .5px solid var(--main-text);
 }
 
-.skeleton.finder-artist-description {
-  width: 100%;
-  height: 300px;
-  transition: all 0.5s ease-in-out;
+.loadingResult .finderArtistDescription {
+  display: grid;
+  gap: 0.45em;
+  width: min(100%, 42rem);
+  margin-bottom: 1em;
+  
 }
 
-.skeleton.artist-image {
-  width: 100px;
-  height: 100px;
-  transition: all 0.5s ease-in-out;
+.loadingResult .finderArtistDescription .skeleton {
+  height: 0.75em;
+  border-radius: 3px;
+  border: 0.5px solid var(--main-text);
 }
 
-.skeleton.artist-title {
-  width: 150px;
-  height: 24px;
-  margin-bottom: 8px;
-  transition: all 0.5s ease-in-out;
+.loadingResult .finderArtistDescription .skeleton:nth-child(2) {
+  width: 92%;
 }
 
-.skeleton.artist-description {
-  width: 500%;
-  height: 100px;
-  transition: all 0.5s ease-in-out;
+.loadingResult .finderArtistDescription .skeleton:last-child {
+  width: 68%;
+}
+
+.loadingResult .artistCard {
+  animation: none;
+}
+
+.loadingResult .artistSingleCard {
+  cursor: default;
+}
+
+.loadingResult .artistInfo {
+  width: min(9rem, 100%);
+  min-width: 0;
+  border: .5px solid var(--main-text);
+  border-radius: 3px;
+}
+
+.artistTitle {
+  height: 0.875rem;
+  border-radius: 3px;
 }
 
 @keyframes colorPulse {
-  0% {
-    background-color: #f0f0f0;
-  }
-  50% {
-    background-color: #e0e0e0;
-  }
-  100% {
-    background-color: #f0f0f0;
+  to {
+    background-color: #cacaca;
   }
 }
+
 
 @keyframes slideIn {
   from {
@@ -66,10 +87,10 @@
 
 .searchContainer {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
 }
 .finderSearchedContainer {
   display: flex;
@@ -80,8 +101,10 @@
   top: 8rem;
 }
 .finderArtistImage {
-  width: 400px;
-  height: 400px;
+  width: min(400px, 100%);
+  width: min(400px, 100%, max(8rem, 46dvh));
+  height: auto;
+  aspect-ratio: 1;
   object-fit: cover;
   border-radius: 15px;
   border: 3px solid var(--main-text);
@@ -95,7 +118,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin-top: 8rem;
   height: auto;
 }
 
@@ -106,6 +128,8 @@
   margin-left: auto;
   padding-left: 2rem;
   transition: all 0.5s ease-in-out;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
 }
 
 .finderResult {
@@ -113,7 +137,8 @@
   flex-direction: row;
   width: 100%;
   justify-content: space-between;
-  min-height: calc(100vh - 8rem);
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
 }
 
 .artistImage {
@@ -185,32 +210,51 @@
 }
 
 .finderBox input {
-  width: 100vw;
-  height: 100vh;
-  border: 1px solid var(--main-text);
-  font-size: 5rem;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: 3rem;
   font-family: ArgentumSans-Light, sans-serif;
   text-align: left;
-  padding-left: 15rem;
+  padding: 0 5rem;
   word-wrap: break-word;
   overflow-wrap: break-word;
   white-space: normal;
+  color: var(--main-text);
+  caret-color: var(--main-text);
+}
+
+.finderBox input:focus {
+  outline: none;
+}
+
+.finderBox input:focus-visible {
+  outline: 3px solid var(--main-text);
+  outline-offset: -6px;
+}
+
+.finderBox input::placeholder {
+  color: var(--main-text);
+  opacity: 0.5;
 }
 
 .finderBox {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100dvh - var(--nav-height));
   transform-origin: center;
   opacity: 1;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-}
-
-.finderBox.fader {
-  opacity: 0;
 }
 
 .errorMessage {
@@ -237,6 +281,19 @@
   padding-top: 8rem;
 }
 
+/* The loading panel participates in page flow, even on wide screens. */
+@media screen and (min-width: 1471px) {
+  .loadingResult .searchedArtist {
+    position: relative;
+    height: auto;
+    padding-top: clamp(1rem, 4dvh, 8rem - var(--nav-height));
+  }
+
+  .loadingResult .finderSearchedContainer {
+    position: static;
+  }
+}
+
 @media screen and (max-width: 1470px) {
   .searchedArtist {
     width: 90%;
@@ -255,7 +312,6 @@
 
   .finderResult {
     flex-direction: column;
-    animation: fadeIn 0.8s ease-out;
   }
 
   .finderResultArtists {
@@ -275,30 +331,22 @@
   }
 
   .finderBox input {
-    text-align: center;
-    padding-left: 0;
+    padding: 0 2rem;
   }
 }
 
 @media screen and (max-width: 768px) {
-  .artistSingleCard {
-    flex-direction: column;
-    align-items: start;
+  .searchedArtist {
+    width: 100%;
   }
 
   .finderBox input {
     font-size: 2rem;
-    padding-left: 0;
-    text-align: center;
+    padding: 0 2rem;
   }
 
   .finderArtistImage {
-    width: 80vw;
-    height: 80vw;
-  }
-  .skeleton.artistImage {
-    width: 80vw;
-    height: 80vw;
+    max-width: 80vw;
   }
 
   .finderResultArtists {
@@ -324,6 +372,8 @@
   .finderSearchedContainer {
     width: 100%;
     padding: 10px;
+    align-items: center;
+    text-align: center;
   }
 
   .finderArtistTitle {
@@ -332,6 +382,28 @@
 
   .finderArtistDescription {
     font-size: 0.9rem;
+  }
+
+  .finderArtistDescription,
+  .loadingResult .finderArtistDescription {
+    width: min(100%, 36rem);
+  }
+
+  .loadingResult .finderArtistDescription {
+    justify-items: center;
+  }
+
+  .loadingResult .artistInfo {
+    border: 0;
+  }
+
+  .loadingResult .skeleton {
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--main-text);
+  }
+
+  .loadingResult .finderArtistDescription .skeleton {
+    border: 0;
   }
 }
 
@@ -425,5 +497,13 @@
     right: 1rem;
     left: 1rem;
     max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .artistCard,
+  .toast {
+    animation: none;
   }
 }

@@ -1,6 +1,5 @@
 import "./globals.css";
 import NavBar from "../components/NavBar.jsx";
-import FooterComponent from "../components/FooterComponent.jsx";
 
 export const metadata = {
   title: "Similartists",
@@ -12,8 +11,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         <NavBar />
-        {children}
-        <FooterComponent />
+        <main>{children}</main>
       </body>
     </html>
   );

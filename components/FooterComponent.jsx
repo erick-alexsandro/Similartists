@@ -3,7 +3,7 @@ import styles from "./FooterComponent.module.css";
 
 export default function FooterComponent() {
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-testid="footer">
       <div className={styles.footerContent}>
         <div className={styles.footerTitle}>
           <div className={styles.footerTitleComponent}>

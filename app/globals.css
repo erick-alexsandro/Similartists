@@ -8,15 +8,37 @@
   --primary-color: #2f4ce0;
   --secondary-color: #7beed6;
   --accent: #5c83ea;
+  --nav-height: 86px;
+
+  /* Font metrics (ArgentumSans-Regular) */
+  --font-ascent-ratio: 0.9250;
+  --font-descent-ratio: 0.2250;
+  --font-line-gap-ratio: 0.1500;
+  --font-cap-height-ratio: 0.9250;
+  --font-line-height-ratio: 1.3000;
+  --font-optical-offset-ratio: -0.1125;
+
+  /* Artist image aspect ratio (measured from API) */
+  --artist-aspect-ratio: 1;
 
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   overflow-x: hidden;
+}
+
+main {
+  padding-top: var(--nav-height);
 }
 
 @font-face {
