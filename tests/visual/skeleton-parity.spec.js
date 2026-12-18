@@ -1,61 +1,115 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test.describe('Skeleton Layout Parity (Desktop 1920)', () => {
-  test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+const result = {
+  matched: { name: "Radiohead" },
+  artist: { description: "An English rock band formed in Abingdon, Oxfordshire." },
+  similar: Array.from({ length: 10 }, (_, i) => ({ name: `Similar artist ${i + 1}` })),
+};
 
-  test('skeleton cards match loaded cards position and size', async ({ page }) => {
-    await page.goto('/search');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(500);
+const viewports = [
+  { width: 320, height: 568 },
+  { width: 393, height: 852 },
+  { width: 1024, height: 768 },
+  { width: 1366, height: 450 },
+  { width: 1920, height: 500 },
+  { width: 1920, height: 1080 },
+];
 
-    // Trigger search to get loading state
-    await page.fill('input[placeholder="Search for an artist"]', 'Radiohead');
-    await page.press('input[placeholder="Search for an artist"]', 'Enter');
-    await page.waitForTimeout(800); // catch loading state
+async function expectCenteredMobilePanel(panel, description, viewportWidth) {
+  const panelBox = await panel.boundingBox();
+  const imageBox = await panel.locator('[class*="finderArtistImage"]').boundingBox();
+  const descriptionBox = await description.boundingBox();
+  expect(panelBox.x).toBeCloseTo(0, 0);
+  expect(panelBox.width).toBeCloseTo(viewportWidth, 0);
+  await expect(panel).toHaveCSS("border-bottom-width", "2px");
+  await expect(description).toHaveCSS("text-align", "center");
+  for (const box of [imageBox, descriptionBox]) {
+    expect(Math.abs(box.x + box.width / 2 - viewportWidth / 2)).toBeLessThanOrEqual(1);
+  }
+}
 
-    // Measure skeleton cards
-    const skeletonMetrics = await page.evaluate(() => {
-      const container = document.querySelector('[data-testid="finder-result-artists-loading"]');
-      const cards = container?.querySelectorAll('[class*="artistCard"]');
-      return Array.from(cards || []).map((card, i) => {
-        const rect = card.getBoundingClientRect();
-        return { index: i, top: Math.round(rect.top), left: Math.round(rect.left), width: Math.round(rect.width), height: Math.round(rect.height) };
-      });
+for (const viewport of viewports) {
+  test(`frames the skeleton at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    let releaseResponse;
+    const responseReady = new Promise((resolve) => { releaseResponse = resolve; });
+    await page.route("**/api/similar?*", async (route) => {
+      await responseReady;
+      await route.fulfill({ json: result });
     });
 
-    console.log('\n=== SKELETON CARDS ===\n', JSON.stringify(skeletonMetrics, null, 2));
+    try {
+      await page.goto("/search");
+      const input = page.getByRole("textbox", { name: "Search for an artist" });
+      await input.fill("Radiohead");
+      await input.press("Enter");
 
-    // Wait for results
-    await page.waitForSelector('[data-testid="artistCard"]', { timeout: 15000 });
-    await page.waitForTimeout(500);
+      const skeleton = page.getByTestId("finder-result-loading");
+      const panel = page.getByTestId("searched-artist-loading");
+      const description = page.getByTestId("artist-description-loading");
+      const cards = page.getByTestId("finder-result-artists-loading").locator(":scope > div");
 
-    // Measure loaded cards
-    const loadedMetrics = await page.evaluate(() => {
-      const cards = document.querySelectorAll('[data-testid="artistCard"]');
-      return Array.from(cards).map((card, i) => {
-        const rect = card.getBoundingClientRect();
-        return { index: i, top: Math.round(rect.top), left: Math.round(rect.left), width: Math.round(rect.width), height: Math.round(rect.height) };
-      });
-    });
+      await expect(page.getByRole("status")).toHaveText("Loading similar artists for Radiohead.");
+      await expect(page.getByTestId("finder-page")).toHaveAttribute("aria-busy", "true");
+      await expect(skeleton).toHaveAttribute("aria-hidden", "true");
+      await expect(input).toHaveCount(0);
+      await expect(description).toBeInViewport();
+      await expect(description.locator("div")).toHaveCount(3);
+      await expect(description.locator("div").first()).toHaveCSS("animation-name", "none");
+      await expect(cards).toHaveCount(10);
+      await expect(cards.first()).toHaveCSS("animation-name", "none");
 
-    console.log('\n=== LOADED CARDS ===\n', JSON.stringify(loadedMetrics, null, 2));
+      const nav = await page.getByTestId("navbar").boundingBox();
+      const panelBox = await panel.boundingBox();
+      const descriptionBox = await description.boundingBox();
+      const firstCard = await cards.first().boundingBox();
+      expect(Math.abs(panelBox.y - (nav.y + nav.height))).toBeLessThanOrEqual(4);
+      expect(descriptionBox.height).toBeGreaterThan(0);
+      expect(descriptionBox.x + descriptionBox.width).toBeLessThanOrEqual(viewport.width);
+      expect(firstCard.x + firstCard.width).toBeLessThanOrEqual(viewport.width);
+      expect(await page.evaluate(() =>
+        document.documentElement.scrollWidth - document.documentElement.clientWidth
+      )).toBeLessThanOrEqual(1);
 
-    // Compare first 5 cards (or all available)
-    const count = Math.min(skeletonMetrics.length, loadedMetrics.length, 5);
-    for (let i = 0; i < count; i++) {
-      const sk = skeletonMetrics[i];
-      const ld = loadedMetrics[i];
-      const topDiff = Math.abs(sk.top - ld.top);
-      const leftDiff = Math.abs(sk.left - ld.left);
-      const widthDiff = Math.abs(sk.width - ld.width);
-      const heightDiff = Math.abs(sk.height - ld.height);
+      if (viewport.width <= 768) {
+        await expectCenteredMobilePanel(panel, description, viewport.width);
+        const placeholders = skeleton.locator('[class*="skeleton"]');
+        await expect(placeholders).toHaveCount(25);
+        for (const placeholder of await placeholders.all()) {
+          await expect(placeholder).toHaveCSS("border-top-width", "0px");
+          await expect(placeholder).toHaveCSS("box-shadow", /(?:1px inset|inset .*1px)/);
+        }
+      }
 
-      console.log(`Card ${i}: topDiff=${topDiff}, leftDiff=${leftDiff}, widthDiff=${widthDiff}, heightDiff=${heightDiff}`);
+      await cards.last().scrollIntoViewIfNeeded();
+      await expect(cards.last()).toBeInViewport();
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+      await page.evaluate(() => window.scrollTo(0, 0));
 
-      expect(topDiff).toBeLessThanOrEqual(2);
-      expect(leftDiff).toBeLessThanOrEqual(2);
-      expect(widthDiff).toBeLessThanOrEqual(2);
-      expect(heightDiff).toBeLessThanOrEqual(2);
+      releaseResponse();
+      await expect(page.getByRole("heading", { name: "Radiohead" })).toBeVisible();
+      await expect(skeleton).toHaveCount(0);
+      await expect(page.getByRole("status")).toBeEmpty();
+      await expect(page.getByTestId("finder-page")).toHaveAttribute("aria-busy", "false");
+
+      if (viewport.width <= 768) {
+        await expectCenteredMobilePanel(
+          page.getByTestId("searched-artist"),
+          page.getByText(result.artist.description),
+          viewport.width,
+        );
+      }
+
+      if (viewport.width === 1920) {
+        const loadedCard = await page.getByTestId("artistCard").first().boundingBox();
+        for (const property of ["x", "y", "width", "height"]) {
+          expect(Math.abs(firstCard[property] - loadedCard[property])).toBeLessThanOrEqual(2);
+        }
+      }
+    } finally {
+      releaseResponse();
     }
   });
-});
+}

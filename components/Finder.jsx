@@ -13,8 +13,6 @@ export default function Finder() {
   const [artistDescription, setArtistDescription] = useState("");
   const [artists, setArtists] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
-  const [isInputHiding, setIsInputHiding] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const toastTimer = useRef(null);
 
@@ -23,20 +21,6 @@ export default function Finder() {
       clearTimeout(toastTimer.current);
       toastTimer.current = null;
     }
-  };
-
-  const resetState = () => {
-    // Two rAF frames: 1) schedule state clear, 2) actually clear after paint
-    // Ensures skeleton is visible for at least one frame
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setIsInputHiding(false);
-        setIsLoading(false);
-        setArtistImageWidth(null);
-        setArtistImageHeight(null);
-        setIsSearching(false);
-      });
-    });
   };
 
   const handleDismiss = () => {
@@ -57,12 +41,10 @@ export default function Finder() {
   };
 
   const search = async () => {
-    if (isSearching) return;
+    if (isLoading) return;
     const trimmed = artistName.trim();
     if (!trimmed) return;
     setIsLoading(true);
-    setIsSearching(true);
-    setIsInputHiding(true);
     setArtists([]);
     try {
       const response = await fetch(
@@ -100,12 +82,12 @@ export default function Finder() {
       setArtistImageHeight(data.artist?.imageHeight ?? null);
       setArtistDescription(data.artist?.description ?? "");
       setArtists(data.similar ?? []);
-    } catch (error) {
+    } catch {
       showError(
         "The music APIs are temporarily unavailable. Please try again later."
       );
     } finally {
-      resetState();
+      setIsLoading(false);
     }
   };
 
@@ -125,6 +107,9 @@ export default function Finder() {
 
   return (
     <div>
+      <div className={styles.loadingStatus} role="status">
+        {isLoading ? "Loading similar artists for " + artistName.trim() + "." : ""}
+      </div>
       {errorMessage && (
         <div className={`${styles.toast} ${styles.errorToast}`} role="alert" aria-live="polite" data-testid="error-toast">
           <span className={styles.toastMessage}>
@@ -140,9 +125,9 @@ export default function Finder() {
           </div>
         </div>
       )}
-      {artists.length === 0 && (
+      {!isLoading && artists.length === 0 && (
         <div className={styles.searchContainer} data-testid="search-container">
-          <div className={`${styles.finderBox} ${isInputHiding ? styles.fader : ""}`}>
+          <div className={styles.finderBox}>
             <input
               onKeyUp={handleKeyUp}
               value={artistName}
@@ -151,15 +136,14 @@ export default function Finder() {
               placeholder="Search for an artist"
               aria-label="Search for an artist"
               autoFocus
-              disabled={isSearching}
               data-testid="search-input"
             />
           </div>
         </div>
       )}
       {(artists.length > 0 || isLoading) && (
-        <div className={styles.finderPage} data-testid="finder-page">
-          {artists.length > 0 && (
+        <div className={styles.finderPage} data-testid="finder-page" aria-busy={isLoading}>
+          {!isLoading && (
             <div className={styles.finderResult} data-testid="finder-result">
               <div className={styles.searchedArtist} data-testid="searched-artist">
                 <div className={styles.finderSearchedContainer}>
@@ -191,22 +175,25 @@ export default function Finder() {
             </div>
           )}
           {isLoading && (
-            <div className={styles.finderResult} data-testid="finder-result-loading">
+            <div className={[styles.finderResult, styles.loadingResult].join(" ")} data-testid="finder-result-loading" aria-hidden="true">
               <div className={styles.searchedArtist} data-testid="searched-artist-loading">
                 <div className={styles.finderSearchedContainer}>
                   <div className={`${styles.skeleton} ${styles.finderArtistImage}`} />
                   <div className={`${styles.skeleton} ${styles.finderArtistTitle}`} />
-                  <div className={`${styles.skeleton} ${styles.finderArtistDescription}`} />
+                  <div className={styles.finderArtistDescription} data-testid="artist-description-loading">
+                    <div className={styles.skeleton} />
+                    <div className={styles.skeleton} />
+                    <div className={styles.skeleton} />
+                  </div>
                 </div>
               </div>
               <div className={styles.finderResultArtists} data-testid="finder-result-artists-loading">
-                {[...Array(10)].map((_, n) => (
+                {Array.from({ length: 10 }, (_, n) => (
                   <div key={n} className={styles.artistCard}>
                     <div className={styles.artistSingleCard}>
                       <div className={`${styles.skeleton} ${styles.artistImage}`} />
                       <div className={styles.artistInfo}>
                         <div className={`${styles.skeleton} ${styles.artistTitle}`} />
-                        <div className={`${styles.skeleton} ${styles.artistDescription}`} />
                       </div>
                     </div>
                   </div>
@@ -216,7 +203,7 @@ export default function Finder() {
           )}
         </div>
       )}
-      {artists.length > 0 && <FooterComponent />}
+      {!isLoading && artists.length > 0 && <FooterComponent />}
     </div>
   );
 }
