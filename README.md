@@ -1,11 +1,16 @@
-<h1 style="display: flex; align-items: center; gap: 10px;">
-  <img src="github-assets/logo.png" width="25"> Similartists 🎵
-</h1>
+<div align="center">
+<img src="github-assets/logo.png" width="75">
 
+<h1>Similartists</h1>
 
-A web application that helps you discover new artists similar to your favorites using the MusicBrainz / ListenBrainz datahost and the Spotify API.
+<p>
+  A web application that helps you discover new artists similar to your favorites using the MusicBrainz / ListenBrainz datahost and the Spotify API.
+</p>
+</div>
 
 ![Example](github-assets/similartists.gif)
+
+<p align="center">You can access it at <a href="https://similartists.netlify.app/">https://similartists.netlify.app/</a></p>
 
 ## Features
 
@@ -16,44 +21,25 @@ A web application that helps you discover new artists similar to your favorites 
   
 ## Technologies
 
-- Next.js (App Router)
-- React
+- Next.js (App Router) + React
 - MusicBrainz + ListenBrainz Labs (similar artists)
+- Deezer API (related artists fallback)
 - Spotify API (artist images + links)
 - Wikipedia API (artist descriptions)
-
-## How to initialize
-
-1. **Install Node.js** (if you don't have it), then install dependencies:
-   ```bash
-   npm install
-   ```
-
-2. **Create a `.env` file** in the project root:
-   ```env
-   SPOTIFY_CLIENT_ID=your_spotify_client_id
-   SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
-   MUSICBRAINZ_CONTACT=Similartists/1.0 (your-email@example.com)
-   ```
-
-
-3. **Start the app:**
-   ```bash
-   npm run dev
-   ```
-
-4. Open http://localhost:3000, click "Find", and enter an artist name.
+- Supabase (shared result cache)
+- Resilience: bounded retries with backoff, per-provider circuit breakers and timeouts
+- Vitest (unit tests) + Playwright (e2e / visual tests)
 
 ### Available scripts
 
 | Script | Purpose |
 |---|---|
-| `npm run dev` | Start Next.js dev server (API routes included) |
-| `npm run build` | Build for production |
-| `npm run start` | Start the production server locally |
-| `npm run test` | Run unit tests (vitest) |
-| `npm run test:e2e` | Run e2e tests (Playwright) |
-| `npm run lint` | Run ESLint |
+| `pnpm run dev` | Start Next.js dev server (API routes included) |
+| `pnpm run build` | Build for production |
+| `pnpm run start` | Start the production server locally |
+| `pnpm run test` | Run unit tests (vitest) |
+| `pnpm run test:e2e` | Run e2e tests (Playwright) |
+| `pnpm run lint` | Run ESLint |
 
 ## Routes
 
@@ -70,6 +56,7 @@ A web application that helps you discover new artists similar to your favorites 
 | Spotify | Client ID + Client Secret | https://developer.spotify.com/dashboard | Used for artist images and Spotify links. Stored as server-side env vars only. |
 | MusicBrainz | None | — | Resolves artist name → MBID. The proxy sends a `User-Agent` header. |
 | ListenBrainz Labs | None | https://labs.api.listenbrainz.org | Used for similar-artist recommendations. No key required. |
+| Deezer | None | https://developers.deezer.com | Fallback for related artists and artist images when MusicBrainz/ListenBrainz or Spotify come up short. No key required. |
 | Wikipedia | None | https://en.wikipedia.org/w/api.php | Used for short artist descriptions. No key required. |
 
 ## License
